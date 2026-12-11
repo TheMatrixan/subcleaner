@@ -32,6 +32,18 @@ NEW_EXAMPLES = [
     "Facebook.pl/GrupaHatak",
     "Dopasowanie do wer.- MELiTE:\n~~kikaipik~~",
     "[POLISH]",
+    "Synchro: Peterlin",
+    "Synchro: lolyt_xd",
+    "Synchro by falcon1984",
+    "synchro i poprawki by leszek_b22",
+    "Oglądaj legalnie, polecaj i zarabiaj – Vodeon.pl",
+    "Skrzynię z kośćmi zakopał: józek\nPsu polał: neo1989",
+    "Tłumaczenie ze słuchu i napisy:\nJediAdam",
+    "Napisy skonstruował STORM\n(kw12@interia.pl)",
+    "Synchro do releasu\nGroundhog.Day.1993.720p.HDTV.x264-hV - gandi77",
+    "Dodatkowo wykorzystane tłumaczenia:\nPsyborg i Tibi, QbaSOFT",
+    "--- dziadek15@poczta. onet. pl ---",
+    ".::DarkProject SubGroup::.\nDark-Project.org",
 ]
 
 
