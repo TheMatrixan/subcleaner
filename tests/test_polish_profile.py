@@ -23,6 +23,15 @@ NEW_EXAMPLES = [
     "Tłumaczenie i synchronizacja: Krystian\n"
     "Dotłumaczenie i synchro z angielskich subów: Siqss_21",
     "Grupa Hatak Movies",
+    "For HDbt.pl\nPolish Source of High Definition",
+    "Poprawki i kosmetyka: em\nKorekta: Grupa Hatak",
+    "Resynchro, poprawki i kosmetyka: em\nKorekta: Grupa Hatak",
+    'Tłumaczenie i Opracowanie Napisów <font color="#ff0000">\nTIGERHAM</font>\n'
+    ' <font color="#00ffff">aa2ap@yahoo.com</font>',
+    "Tekst: djdzon\nPoprawa tłumaczenia: Szoku",
+    "Facebook.pl/GrupaHatak",
+    "Dopasowanie do wer.- MELiTE:\n~~kikaipik~~",
+    "[POLISH]",
 ]
 
 
