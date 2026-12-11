@@ -1,4 +1,6 @@
+import configparser
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -9,8 +11,31 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+NEW_EXAMPLES = [
+    "Napisy zostały specjalnie dopasowane do Twojej wersji filmu.",
+    "poprawki: robert22 & drooido\nsynchro: Henry McRobert",
+    "/Tlumaczyl KNOPIK! pozdro dla calej ekipy z VITOSA.NET a w szczegolnosci "
+    "dla Kornika, Vito JR., Mexyka, Dzidzi i Einsteina ;---)",
+    "Synchronizacja: toooomelo.",
+    "Synchro do wersji DVDRip.XviD.AC3.READNFO-Bobwhite-THC - GHunter ;-)",
+    "Synchro do wersji: [Unrated.Edition]DvDrip-aXXo by DaRiO",
+    "Napisy dostarczył:\n wredny_samiec",
+    "Tłumaczenie i synchronizacja: Krystian\n"
+    "Dotłumaczenie i synchro z angielskich subów: Siqss_21",
+    "Grupa Hatak Movies",
+]
+
 
 class PolishProfileTests(unittest.TestCase):
+    def test_new_examples_match_polish_purge_rules(self):
+        config = configparser.ConfigParser()
+        config.read(ROOT / "regex_profiles" / "polish.conf", encoding="utf-8")
+        patterns = [re.compile(pattern, re.IGNORECASE) for pattern in config["PURGE_REGEX"].values()]
+        for content in NEW_EXAMPLES:
+            with self.subTest(content=content):
+                normalized = " ".join(content.replace("-\n", "-").split())
+                self.assertTrue(any(pattern.search(normalized) for pattern in patterns))
+
     def test_removes_ad_blocks_without_removing_dialogue(self):
         examples = [
             ["www.NapiProjekt.pl - nowa jakość napisów.\n"
@@ -67,6 +92,7 @@ class PolishProfileTests(unittest.TestCase):
                 ".:: Napisy24 - Nowy Wymiar Napisów ::.\nNapisy24.pl",
             ]
         )
+        examples.extend([content] for content in NEW_EXAMPLES)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in ("libs", "regex_profiles", "default_config"):
