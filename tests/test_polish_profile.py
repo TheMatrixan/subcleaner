@@ -1,0 +1,122 @@
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PolishProfileTests(unittest.TestCase):
+    def test_removes_ad_blocks_without_removing_dialogue(self):
+        examples = [
+            ["www.NapiProjekt.pl - nowa jakość napisów.\n"
+             "Napisy zostały specjalnie dopasowane do Twojej wersji filmu."],
+            ["--== napisy by whatevaMan ==--",
+             "Dopasowanie --==wTykAcz==-- do wersji...",
+             "Gone.In.Sixty.Seconds.DVD5.720p.BluRay.x264-REVEiLLE"],
+            [".:: GrupaHatak.pl ::.", "<u></u><u>Tłumaczenie:\nSeki</u>"],
+            ["<>\nblood_curdling@tlen.pl", "<>"],
+            ["movie info: MKV  1920x1080 23.976fps 8.54 GB"],
+            ["Odwiedź www.NAPISY.info",
+             "www.YourLiveCinema.TV - to Twoje internetowe\n"
+             "kino na żywo. Odwiedź je koniecznie !!!"],
+            ["Pobrano z example.pl", "Downloaded from example.com"],
+        ]
+        examples.extend(
+            [content] for content in [
+                ".:: Napisy24.pl - Wprost od tłumaczy ::.",
+                "www.napiprojekt.pl - nowa jakość napisów.\n"
+                "Napisy zostały specjalnie dopasowane do Twojej wersji filmu.",
+                "movie info: XVID  720x400 23.976fps -1.5 GB",
+                "www.CINEMATIX.TV",
+                "Odwiedź www.NAPISY.info",
+                "www.Cinematix.TV - to Twoje internetowe\nkino na żywo. Odwiedź je koniecznie !!!",
+                "::PROJECT HAVEN::\nprezentuje",
+                "Tłumaczył: elbondo",
+                "Pozamiatał: peciaq",
+                "Nasi Avengersi:\nfacebook.com/ProHaven",
+                "Tekst - Marcin Bartkiewicz",
+                ".:: Napisy24.pl - Wprost od tłumaczy::.",
+                "23.976",
+                "synchro<i>**stemil99**<i>",
+                "Tłumaczenie i synchro:\nSabat1970 & zacharLecter",
+                "Korekta: omickal",
+                "KinoMania SubGroup\nhttp://kinomania. org",
+                ".:: Napisy24 - Nowy Wymiar Napisów::.\nNapisy24. pl",
+                '<font color="aquamarine">Subtitles downloaded from</font> '
+                '<font color="blue">podnapisi</font>.<font color="red">NET</font>',
+                "Dopasowanie: rocco525",
+                "Tłumaczenie napisów:\nBarbara Eyman-Stranc",
+                "Napisy: Dorota Nowakówna",
+                "Tłumaczenie: grzegorz@box43.pl",
+                "movie info: XVID 608x448 25.0fps 699.6 MB",
+                "Tłumaczenie: Tuptuś; poprawki i synchro: bbszj",
+                ">> Napisy pobrane z http://napisy.org <<\n"
+                ">>>>>>>> nowa wizja napisów <<<<<<<<",
+                "Napisy: Jakub Kowalczyk",
+                "{y:i}Lubię to!\nfacebook.com/ProHaven",
+                "Tłumaczenie: Vieslav\nKorekta: Igloo666",
+                "Napisy: Aleksandra Szoć",
+                "Best watched using Open Subtitles MKV Player",
+                "::Tłumaczenie ze skryptu i synchro:\nSABAT1970",
+                "Korekta i kwestie niemieckie:\nPYRA10 i Strychu",
+                ".:: Napisy24 - Nowy Wymiar Napisów ::.\nNapisy24.pl",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("libs", "regex_profiles", "default_config"):
+                shutil.copytree(ROOT / name, root / name)
+            shutil.copy2(ROOT / "subcleaner.py", root / "subcleaner.py")
+
+            for ads in examples:
+                with self.subTest(ads=ads):
+                    dialogue = [
+                        "Czy wszystko w porządku?",
+                        "Pobrano z szuflady klucz.",
+                        "Oto moje tłumaczenie: wracamy do domu.",
+                        "Napisy pojawią się później.",
+                        "Korekta kursu była konieczna.",
+                        "Korekta i kwestie niemieckie są ważne.",
+                    ]
+                    blocks = [dialogue[0], *ads, *dialogue[1:]]
+                    subtitle = root / "sample.pl.srt"
+                    subtitle.write_text(
+                        "\n\n".join(
+                            f"{i + 1}\n00:{i:02d}:00,000 --> 00:{i:02d}:05,000\n{content}"
+                            for i, content in enumerate(blocks)
+                        ) + "\n",
+                        encoding="utf-8",
+                    )
+                    original = subtitle.read_text(encoding="utf-8")
+                    command = [
+                        sys.executable, str(root / "subcleaner.py"), str(subtitle),
+                        "--no-log",
+                    ]
+                    environment = dict(os.environ, PYTHONIOENCODING="utf-8")
+
+                    preview = subprocess.run(
+                        command + ["-n"], capture_output=True, text=True, encoding="utf-8",
+                        env=environment,
+                    )
+                    self.assertEqual(preview.returncode, 0, preview.stderr)
+                    self.assertNotIn("no regex profile associated", preview.stdout + preview.stderr)
+                    self.assertEqual(subtitle.read_text(encoding="utf-8"), original)
+
+                    result = subprocess.run(
+                        command, capture_output=True, text=True, encoding="utf-8", env=environment
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    cleaned = subtitle.read_text(encoding="utf-8")
+                    for content in ads:
+                        self.assertNotIn(content, cleaned, result.stderr)
+                    for content in dialogue:
+                        self.assertIn(content, cleaned, result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

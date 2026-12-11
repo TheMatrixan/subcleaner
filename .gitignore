@@ -283,5 +283,6 @@ $RECYCLE.BIN/
 /log/
 /logs/
 *.log*
-/regex_profiles/
+/regex_profiles/*
+!/regex_profiles/polish.conf
 /databases/
